@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetMatch | La app todo-en-uno para tu mascota</title>
+    <meta name="description"
+        content="Encontrá pareja, adoptá y pedí veterinario a domicilio en minutos con PetMatch. Todo lo que tu mascota necesita en una sola app.">
+    <meta name="theme-color" content="#FF7A00">
+
+    <!-- Open Graph SEO -->
+    <meta property="og:title" content="PetMatch | Todo lo que tu mascota necesita">
+    <meta property="og:description"
+        content="Encontrá pareja, adoptá y pedí veterinario a domicilio en minutos. Sumate a la comunidad PetMatch.">
+    <meta property="og:image"
+        content="https://images.unsplash.com/photo-1543466835-00a7907e9de1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80">
+    <meta property="og:type" content="website">
+
+    <!-- Fonts: Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- GSAP for advanced animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Animate On Scroll (AOS) -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#fff5f0',
+                            100: '#ffe8d9',
+                            500: '#FF7A00',
+                            600: '#e66e00',
+                            900: '#7a3900'
+                        },
+                        secondary: '#10B981', // green accent
+                        dark: '#1F2937'
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom styles that are harder with just utility classes */
+        body {
+            font-family: 'Nunito', sans-serif;
+            
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .dark .glass-panel {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-gradient {
+            background: radial-gradient(circle at top right, rgba(255, 122, 0, 0.15), transparent 40%),
+                radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.1), transparent 40%);
+        }
+
+        /* Mockup Phone CSS */
+        .phone-mockup {
+            border: 12px solid #1f2937;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            background-color: #fff;
+            position: relative;
+        }
+        .dark .phone-mockup { background-color: #1f2937; border-color: #4b5563; }
+
+        .phone-mockup::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40%;
+            height: 24px;
+            background: #1f2937;
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+            z-index: 10;
+        }
+
+        .soft-shadow {
+            box-shadow: 0 20px 40px -15px rgba(255, 122, 0, 0.15);
+        }
+
+        .btn-hover-effect {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-hover-effect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(255, 122, 0, 0.4);
+        }
+    </style>
+</head>
+
+<body class="text-gray-800 dark:text-gray-200 antialiased overflow-x-hidden bg-gray-50 dark:bg-gray-900 transition-colors duration-500">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div
+            class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center glass-panel mt-4 rounded-full shadow-sm mx-4 lg:mx-auto">
+            <a href="#" class="flex items-center gap-2 group">
+                <div
+                    class="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center text-white font-bold text-xl group-hover:rotate-12 transition-transform">
+                    <i class="bi bi-balloon-heart-fill"></i>
+                </div>
+                <span class="text-2xl font-black text-dark dark:text-white tracking-tight">PetMatch</span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8 font-semibold text-gray-600 dark:text-gray-300">
+                <a href="#como-funciona" class="hover:text-primary-500 transition-colors">Cómo funciona</a>
+                <a href="#adopcion" class="hover:text-primary-500 transition-colors">Adopción</a>
+                <a href="#veterinario" class="hover:text-primary-500 transition-colors">Veterinario</a>
+            </div>
+
+            <div class="flex items-center gap-3 md:gap-4">
+                <button id="theme-toggle" class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors border border-gray-200 dark:border-gray-600 shadow-sm">
+                    <i id="theme-icon" class="bi bi-moon-stars-fill text-primary-500"></i>
+                </button>
+                <a href="#descargar"
+                    class="hidden md:block text-primary-500 font-bold hover:text-primary-600 transition-colors">Iniciar
+                    Sesión</a>
+                <a href="#descargar"
+                    class="bg-primary-500 text-white px-6 py-2.5 rounded-full font-bold shadow-lg shadow-orange-500/30 btn-hover-effect">
+                    Descargar App
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. HERO -->
+    <section
+        class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden hero-gradient min-h-screen flex items-center">
+        <!-- Floating Elements -->
+        <div class="absolute top-1/4 left-10 text-primary-500 text-3xl opacity-50 animate-float"><i
+                class="bi bi-heart-fill"></i></div>
+        <div class="absolute bottom-1/4 right-20 text-secondary text-4xl opacity-50 animate-float-delayed"><i
+                class="bi bi-star-fill"></i></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10 w-full">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+                <!-- Text Content -->
+                <div class="text-center lg:text-left" data-aos="fade-right" data-aos-duration="1000">
+                    <div
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-50 text-primary-600 font-bold mb-6 text-sm uppercase tracking-wide border border-primary-100">
+                        <span class="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
+                        La app #1 de mascotas en Argentina
+                    </div>
+
+                    <h1 class="text-5xl lg:text-7xl font-black text-dark dark:text-white leading-[1.1] mb-6">
+                        Todo lo que tu <span class="text-primary-500 relative inline-block">mascota<svg
+                                class="absolute w-full h-3 -bottom-1 left-0 text-primary-500" viewBox="0 0 100 10"
+                                preserveAspectRatio="none">
+                                <path d="M0 5 Q 50 15 100 5" stroke="currentColor" stroke-width="4" fill="none" />
+                            </svg></span> necesita, en una sola app
+                    </h1>
+
+                    <p class="text-xl text-gray-600 dark:text-gray-300 mb-10 leading-relaxed font-medium max-w-2xl mx-auto lg:mx-0">
+                        Encontrá pareja, adoptá y pedí veterinario a domicilio en minutos. Cuidar a tu mejor amigo nunca
+                        fue tan fácil.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center">
+                        <a href="#descargar"
+                            class="w-full sm:w-auto bg-primary-500 text-white px-8 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-primary-600 transition-colors hover:-translate-y-1 transform duration-300 shadow-xl shadow-orange-500/30">
+                            <i class="bi bi-download text-xl"></i>
+                            <span class="text-lg">Descargar App</span>
+                        </a>
+
+                        <a href="#como-funciona"
+                            class="w-full sm:w-auto bg-white dark:bg-gray-800 dark:border-gray-700 text-dark dark:text-white border-2 border-gray-100 dark:border-gray-700 px-8 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover:border-gray-200 hover:bg-gray-50 dark:bg-gray-900/50 transition-all hover:-translate-y-1 transform duration-300">
+                            <i class="bi bi-play-circle-fill text-xl text-primary-500"></i>
+                            <span class="text-lg">Ver cómo funciona</span>
+                        </a>
+                    </div>
+                    
+                    <div class="mt-6 flex items-center justify-center lg:justify-start gap-4 opacity-70">
+                        <div class="text-sm font-semibold text-gray-500 dark:text-gray-400">Disponible en:</div>
+                        <i class="bi bi-apple text-2xl text-dark dark:text-white hover:text-primary-500 transition-colors cursor-pointer" title="Próximamente en App Store"></i>
+                        <i class="bi bi-google-play text-2xl text-dark dark:text-white hover:text-primary-500 transition-colors cursor-pointer" title="Próximamente en Google Play"></i>
+                    </div>
+
+                    <div class="mt-8 flex items-center justify-center lg:justify-start gap-4">
+                        <div class="flex -space-x-4">
+                            <img class="w-12 h-12 rounded-full border-4 border-white object-cover"
+                                src="https://images.unsplash.com/photo-1517849845537-4d257902454a?w=100" alt="User">
+                            <img class="w-12 h-12 rounded-full border-4 border-white object-cover"
+                                src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=100" alt="User">
+                            <img class="w-12 h-12 rounded-full border-4 border-white object-cover"
+                                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100" alt="User">
+                            <div
+                                class="w-12 h-12 rounded-full border-4 border-white bg-primary-100 flex items-center justify-center text-primary-600 font-bold text-sm">
+                                +5k</div>
+                        </div>
+                        <div class="text-sm font-semibold text-gray-500 dark:text-gray-400">Dueños felices ya se sumaron</div>
+                    </div>
+                </div>
+
+                <!-- Image Mockup -->
+                <div class="relative mx-auto w-full max-w-[320px] lg:max-w-md" data-aos="fade-up"
+                    data-aos-duration="1200">
+                    <div class="absolute inset-0 bg-primary-500 rounded-full blur-[80px] opacity-20 animate-pulse">
+                    </div>
+
+                    <!-- Main Phone -->
+                    <div class="phone-mockup aspect-[9/19] w-full relative z-20">
+                        <img src="https://images.unsplash.com/photo-1544568100-847a948585b9?q=80&w=800&auto=format&fit=crop"
+                            class="w-full h-full object-cover" alt="App interface dog profile">
+
+                        <!-- UI Overlay Element inside phone -->
+                        <div
+                            class="absolute bottom-8 left-4 right-4 glass-panel rounded-2xl p-4 flex justify-between items-center">
+                            <div>
+                                <h3 class="font-bold text-dark dark:text-white text-lg">Toby, 3 años</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm"><i class="bi bi-geo-alt-fill text-primary-500"></i> A 2
+                                    km de vos</p>
+                            </div>
+                            <div
+                                class="w-12 h-12 bg-white dark:bg-gray-800 dark:border-gray-700 rounded-full flex items-center justify-center shadow-lg text-red-500 text-xl font-bold animate-bounce">
+                                <i class="bi bi-heart-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Widget Right -->
+                    <div
+                        class="absolute -right-12 top-1/3 glass-panel p-4 rounded-2xl z-30 shadow-xl hidden md:flex items-center gap-3 animate-float-delayed">
+                        <div
+                            class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-500">
+                            <i class="bi bi-check-circle-fill text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-dark dark:text-white">Match con Lola!</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Hace 2 minutos</p>
+                        </div>
+                    </div>
+
+                    <!-- Floating Widget Left -->
+                    <div
+                        class="absolute -left-16 bottom-1/4 glass-panel p-4 rounded-2xl z-30 shadow-xl hidden md:flex items-center gap-3 animate-float">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-500">
+                            <i class="bi bi-chat-dots-fill text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm text-dark dark:text-white">Nuevo mensaje</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">"¡Hola! Juntamos a los pichichos?"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Waves Bottom Divider -->
+        <div class="absolute bottom-0 w-full overflow-hidden leading-[0]">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"
+                preserveAspectRatio="none" class="relative block w-[calc(100%+1.3px)] h-[60px] lg:h-[100px]">
+                <path
+                    d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,119.3,197.87,114.07,242.47,110.5,283.47,82.26,321.39,56.44Z"
+                    fill="#ffffff"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- 2. CÓMO FUNCIONA -->
+    <section id="como-funciona" class="py-24 bg-white dark:bg-gray-800 dark:border-gray-700 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl lg:text-5xl font-black text-dark dark:text-white mb-4">¿Cómo funciona?</h2>
+                <p class="text-xl text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">Encontrar pareja o amigos para tu mascota es tan
+                    fácil como jugar. Solo seguí estos pasos.</p>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-8 relative z-10">
+                <!-- Line connecting steps (desktop) -->
+                <div class="hidden md:block absolute top-[60px] left-[12%] right-[12%] h-[2px] bg-gray-100 dark:bg-gray-700 -z-10"></div>
+
+                <!-- Step 1 -->
+                <div class="relative flex flex-col items-center text-center group" data-aos="fade-up"
+                    data-aos-delay="100">
+                    <div
+                        class="w-32 h-32 bg-primary-50 rounded-[2rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl shadow-orange-500/10">
+                        <div
+                            class="w-16 h-16 bg-white dark:bg-gray-800 dark:border-gray-700 rounded-full flex items-center justify-center text-3xl text-primary-500 font-black shadow-inner">
+                            1
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark dark:text-white mb-2">Creá el perfil</h3>
+                    <p class="text-gray-500 dark:text-gray-400 font-medium">Subí las mejores fotos de tu mascota, contanos su personalidad
+                        y edad.</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative flex flex-col items-center text-center group" data-aos="fade-up"
+                    data-aos-delay="200">
+                    <div
+                        class="w-32 h-32 bg-primary-50 rounded-[2rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl shadow-orange-500/10">
+                        <div
+                            class="w-16 h-16 bg-white dark:bg-gray-800 dark:border-gray-700 rounded-full flex items-center justify-center text-3xl text-primary-500 font-black shadow-inner">
+                            2
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark dark:text-white mb-2">Deslizá y encontrá</h3>
+                    <p class="text-gray-500 dark:text-gray-400 font-medium">Buscá otras mascotas cerca tuyo. Deslizá a la derecha si te
+                        gusta, a la izquierda si no.</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="relative flex flex-col items-center text-center group" data-aos="fade-up"
+                    data-aos-delay="300">
+                    <div
+                        class="w-32 h-32 bg-primary-50 rounded-[2rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl shadow-orange-500/10">
+                        <div
+                            class="w-16 h-16 bg-white dark:bg-gray-800 dark:border-gray-700 rounded-full flex items-center justify-center text-3xl text-primary-500 font-black shadow-inner">
+                            3
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark dark:text-white mb-2">Chateá</h3>
+                    <p class="text-gray-500 dark:text-gray-400 font-medium">¡Si hay match! Podrás chatear de forma segura con el otro
+                        dueño.</p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="relative flex flex-col items-center text-center group" data-aos="fade-up"
+                    data-aos-delay="400">
+                    <div
+                        class="w-32 h-32 bg-primary-50 rounded-[2rem] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl shadow-orange-500/10">
+                        <div
+                            class="w-16 h-16 bg-white dark:bg-gray-800 dark:border-gray-700 rounded-full flex items-center justify-center text-3xl text-primary-500 font-black shadow-inner">
+                            4
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-dark dark:text-white mb-2">Conectá</h3>
+                    <p class="text-gray-500 dark:text-gray-400 font-medium">Coordinen un encuentro en el parque para que las mascotas se
+                        conozcan en la vida real.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. ADOPCIÓN (Emocional) -->
+    <section id="adopcion" class="py-24 bg-gray-50 dark:bg-gray-900/50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+                <!-- Graphic Side -->
+                <div class="relative order-2 lg:order-1" data-aos="zoom-in" data-aos-duration="1000">
+                    <div
+                        class="absolute -inset-4 bg-gradient-to-r from-orange-200 to-primary-100 rounded-[3rem] transform -rotate-3 z-0">
+                    </div>
+                    <img src="assets/images/adoption_dog.png" class="relative z-10 w-full h-[500px] object-cover rounded-[2.5rem] shadow-2xl"
+                        alt="Perro en adopción mirando tierno">
+
+                    <div
+                        class="absolute -bottom-8 -right-8 bg-white dark:bg-gray-800 dark:border-gray-700 p-6 rounded-3xl shadow-xl z-20 hidden md:block max-w-[280px]">
+                        <div class="flex items-center gap-4 mb-3">
+                            <span
+                                class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-2xl font-bold">❤️</span>
+                            <div>
+                                <h4 class="font-bold text-dark dark:text-white">Simón, 2 años</h4>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">Mestizo, muy cariñoso</p>
+                            </div>
+                        </div>
+                        <button class="w-full bg-primary-50 text-primary-600 font-bold py-2 rounded-xl text-sm">Adoptado
+                            hoy 🐾</button>
+                    </div>
+                </div>
+
+                <!-- Text Side -->
+                <div class="order-1 lg:order-2" data-aos="fade-left">
+                    <div
+                        class="inline-block bg-primary-100 text-primary-600 font-bold px-4 py-2 rounded-full text-sm mb-6 uppercase tracking-wider">
+                        Adopción Responsable
+                    </div>
+                    <h2 class="text-4xl lg:text-5xl font-black text-dark dark:text-white mb-6 leading-tight">Dale una <span
+                            class="text-primary-500">segunda oportunidad</span> a una mascota</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 mb-8 font-medium">Hay miles de peluditos esperando una familia que
+                        los llene de amor. Explorá mascotas en adopción cerca tuyo y cambiá una vida para siempre.</p>
+
+                    <!-- Stats list -->
+                    <ul class="space-y-4 mb-10 text-gray-700 font-semibold text-lg">
+                        <li class="flex items-center gap-4"><i
+                                class="bi bi-check-circle-fill text-secondary text-2xl"></i> Refugios verificados</li>
+                        <li class="flex items-center gap-4"><i
+                                class="bi bi-check-circle-fill text-secondary text-2xl"></i> Proceso 100% transparente
+                        </li>
+                        <li class="flex items-center gap-4"><i
+                                class="bi bi-check-circle-fill text-secondary text-2xl"></i> Asistencia post-adopción
+                        </li>
+                    </ul>
+
+                    <a href="#descargar"
+                        class="inline-flex items-center justify-center gap-3 bg-primary-500 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-primary-600 transition-colors shadow-lg shadow-orange-500/30 btn-hover-effect">
+                        <i class="bi bi-search"></i> Ver mascotas en adopción
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. VETERINARIO A DOMICILIO -->
+    <section id="veterinario" class="py-24 bg-white dark:bg-gray-800 dark:border-gray-700 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+                <!-- Text Side -->
+                <div data-aos="fade-right">
+                    <div
+                        class="flex items-center gap-3 bg-blue-50 text-blue-600 font-bold px-4 py-2 rounded-full w-max text-sm mb-6 uppercase tracking-wider border border-blue-100">
+                        <i class="bi bi-geo-alt-fill"></i> Servicio Médico
+                    </div>
+                    <h2 class="text-4xl lg:text-5xl font-black text-dark dark:text-white mb-6 leading-tight">¿Tu mascota necesita <span
+                            class="text-blue-500">atención</span>?</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-300 mb-8 font-medium">Evitá el estrés de los traslados. Pedí un
+                        profesional a tu casa en minutos, las 24 horas del día.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
+                        <div class="bg-gray-50 dark:bg-gray-900/50 p-6 rounded-2xl border border-gray-100 dark:border-gray-700">
+                            <i class="bi bi-lightning-charge-fill text-yellow-500 text-3xl mb-4 block"></i>
+                            <h4 class="font-bold text-dark dark:text-white text-lg mb-2">Atención rápida</h4>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Llegamos en menos de 40 minutos ante urgencias.</p>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-900/50 p-6 rounded-2xl border border-gray-100 dark:border-gray-700">
+                            <i class="bi bi-shield-check text-green-500 text-3xl mb-4 block"></i>
+                            <h4 class="font-bold text-dark dark:text-white text-lg mb-2">Profesionales verificados</h4>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Veterinarios matriculados y con excelentes reseñas.</p>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-900/50 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 sm:col-span-2">
+                            <i class="bi bi-phone-vibrate text-primary-500 text-3xl mb-4 inline-block"></i>
+                            <h4 class="font-bold text-dark dark:text-white text-lg mb-2">Seguimiento en tiempo real</h4>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">Mirá en el mapa cómo el veterinario se acerca a tu
+                                domicilio y comunicate directamente con él.</p>
+                        </div>
+                    </div>
+
+                    <a href="#descargar"
+                        class="inline-flex items-center justify-center gap-3 bg-dark text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-gray-800 transition-colors shadow-xl btn-hover-effect">
+                        <i class="bi bi-hospital"></i> Pedir veterinario
+                    </a>
+                </div>
+
+                <!-- Graphic Side -->
+                <div class="relative" data-aos="fade-up" data-aos-duration="1000">
+                    <div class="absolute inset-0 bg-blue-100 rounded-full blur-[100px] opacity-40"></div>
+                    <img src="https://images.unsplash.com/photo-1628009368231-7bb7cb287612?q=80&w=1000&auto=format&fit=crop"
+                        class="relative z-10 w-full h-[600px] object-cover rounded-[2.5rem] shadow-2xl"
+                        alt="Veterinaria examinando perro">
+
+                    <!-- Floating overlay -->
+                    <div
+                        class="absolute top-10 -left-10 bg-white dark:bg-gray-800 dark:border-gray-700 p-4 rounded-2xl shadow-xl flex items-center gap-4 z-20 animate-float border border-gray-100 dark:border-gray-700">
+                        <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=200&auto=format&fit=crop"
+                            class="w-14 h-14 rounded-full object-cover" alt="Dr. Vet">
+                        <div>
+                            <p class="font-bold text-dark dark:text-white">Dra. Clara Martínez</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1"><i
+                                    class="bi bi-star-fill text-yellow-400"></i> 4.9 (120 reseñas)</p>
+                            <p class="text-xs text-green-500 font-bold mt-1">Llegando en 5 min...</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. MASCOTAS PERDIDAS -->
+    <section id="perdidos" class="py-24 bg-red-50 dark:bg-gray-900 border-y border-red-100 dark:border-red-900/30 overflow-hidden relative">
+        <div class="absolute top-0 right-0 w-full h-full opacity-20 pointer-events-none mix-blend-overlay"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                
+                <!-- Text Side -->
+                <div class="order-2 lg:order-1" data-aos="fade-right">
+                    <div class="inline-flex items-center gap-2 bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 font-bold px-4 py-2 rounded-full text-sm mb-6 uppercase tracking-wider">
+                        <span class="relative flex h-3 w-3">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                        </span>
+                        Alerta PetMatch
+                    </div>
+                    <h2 class="text-4xl lg:text-5xl font-black text-dark dark:text-white mb-4 leading-tight">¿Perdiste a tu <span class="text-red-500">mascota</span>?</h2>
+                    <p class="text-xl text-gray-700 dark:text-gray-300 font-bold mb-2">No estás solo. PetMatch te ayuda a encontrarla.</p>
+                    <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">Sabemos lo importante que es tu mascota. Por eso creamos una comunidad para ayudarte a volver a casa.</p>
+                    
+                    <div class="space-y-6 mb-10">
+                        <!-- Block 1 -->
+                        <div class="flex items-start gap-4 hover:-translate-y-1 transition-transform duration-300">
+                            <div class="w-12 h-12 rounded-full bg-white dark:bg-gray-800 shadow-md flex items-center justify-center shrink-0 border border-red-100 dark:border-gray-700">
+                                <i class="bi bi-camera-fill text-red-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-dark dark:text-white text-lg">1. Publicá rápido</h4>
+                                <p class="text-gray-500 dark:text-gray-400">Subí la foto y datos de tu mascota en segundos.</p>
+                            </div>
+                        </div>
+                        <!-- Block 2 -->
+                        <div class="flex items-start gap-4 hover:-translate-y-1 transition-transform duration-300">
+                            <div class="w-12 h-12 rounded-full bg-white dark:bg-gray-800 shadow-md flex items-center justify-center shrink-0 border border-red-100 dark:border-gray-700">
+                                <i class="bi bi-broadcast text-red-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-dark dark:text-white text-lg">2. Alerta a la comunidad</h4>
+                                <p class="text-gray-500 dark:text-gray-400">Notificamos a personas cercanas para ayudarte a encontrarla.</p>
+                            </div>
+                        </div>
+                        <!-- Block 3 -->
+                        <div class="flex items-start gap-4 hover:-translate-y-1 transition-transform duration-300">
+                            <div class="w-12 h-12 rounded-full bg-white dark:bg-gray-800 shadow-md flex items-center justify-center shrink-0 border border-red-100 dark:border-gray-700">
+                                <i class="bi bi-people-fill text-red-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-dark dark:text-white text-lg">3. Recibí ayuda</h4>
+                                <p class="text-gray-500 dark:text-gray-400">Otros usuarios pueden avisarte si la ven.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#descargar" class="bg-red-500 text-white px-8 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-red-600 transition-colors shadow-lg shadow-red-500/30 btn-hover-effect">
+                            Publicar mascota perdida
+                        </a>
+                        <a href="#descargar" class="bg-white dark:bg-gray-800 text-dark dark:text-white border-2 border-red-100 dark:border-gray-700 px-8 py-4 rounded-2xl font-bold flex text-center justify-center items-center hover:border-red-200 transition-colors btn-hover-effect">
+                            Ver mascotas cerca mío
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Graphic Side -->
+                <div class="relative order-1 lg:order-2" data-aos="zoom-in" data-aos-duration="1000">
+                    <div class="absolute inset-0 bg-red-200 dark:bg-red-900/40 rounded-full blur-[100px] opacity-60 z-0"></div>
+                    <img src="assets/images/lost_pet_map.png" class="relative z-10 w-full h-[550px] object-cover rounded-[2.5rem] shadow-2xl border-4 border-white dark:border-gray-800" alt="Mapa de búsqueda de mascotas">
+                    
+                    <div class="absolute -bottom-6 -left-6 bg-white dark:bg-gray-800 p-4 rounded-2xl shadow-xl flex items-center gap-4 z-20 animate-float border border-gray-100 dark:border-gray-700">
+                        <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+                            <i class="bi bi-geo-alt-fill text-red-500 text-2xl animate-bounce"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-dark dark:text-white text-sm">3 reportes cercanos</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 font-semibold">📍 Disponible en Buenos Aires</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. BENEFICIOS -->
+    <section class="py-24 bg-dark text-white text-center relative parallax"
+        style="background-image: linear-gradient(rgba(31, 41, 55, 0.95), rgba(31, 41, 55, 0.95)), url('https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=2000&auto=format&fit=crop'); background-attachment: fixed; background-size: cover; background-position: center;">
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <h2 class="text-4xl lg:text-5xl font-black mb-16" data-aos="fade-up">Todo en una sola app</h2>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Beneficio 1 -->
+                <div class="bg-gray-800/50 backdrop-blur-md p-8 rounded-3xl border border-gray-700 hover:border-primary-500 transition-colors"
+                    data-aos="fade-up" data-aos-delay="100">
+                    <div
+                        class="w-16 h-16 mx-auto bg-primary-500/20 text-primary-500 rounded-full flex items-center justify-center text-3xl mb-6">
+                        <i class="bi bi-hearts"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-4">Encontrá pareja ideal</h3>
+                    <p class="text-gray-400">Matches perfectos según raza, edad y personalidad de tu mascota.</p>
+                </div>
+
+                <!-- Beneficio 2 -->
+                <div class="bg-gray-800/50 backdrop-blur-md p-8 rounded-3xl border border-gray-700 hover:border-secondary transition-colors"
+                    data-aos="fade-up" data-aos-delay="200">
+                    <div
+                        class="w-16 h-16 mx-auto bg-green-500/20 text-secondary rounded-full flex items-center justify-center text-3xl mb-6">
+                        <i class="bi bi-house-heart-fill"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-4">Adopción responsable</h3>
+                    <p class="text-gray-400">Unite a refugios locales y dale hogar a quienes más lo necesitan.</p>
+                </div>
+
+                <!-- Beneficio 3 -->
+                <div class="bg-gray-800/50 backdrop-blur-md p-8 rounded-3xl border border-gray-700 hover:border-blue-500 transition-colors"
+                    data-aos="fade-up" data-aos-delay="300">
+                    <div
+                        class="w-16 h-16 mx-auto bg-blue-500/20 text-blue-500 rounded-full flex items-center justify-center text-3xl mb-6">
+                        <i class="bi bi-truck-front-fill"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-4">Veterinario rápido</h3>
+                    <p class="text-gray-400">Asistencia médica a domicilio en minutos, a un tap de distancia.</p>
+                </div>
+
+                <!-- Beneficio 4 -->
+                <div class="bg-gray-800/50 backdrop-blur-md p-8 rounded-3xl border border-gray-700 hover:border-yellow-500 transition-colors"
+                    data-aos="fade-up" data-aos-delay="400">
+                    <div
+                        class="w-16 h-16 mx-auto bg-yellow-500/20 text-yellow-500 rounded-full flex items-center justify-center text-3xl mb-6">
+                        <i class="bi bi-shield-fill-check"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-4">Comunidad segura</h3>
+                    <p class="text-gray-400">Dueños y profesionales 100% verificados para tu tranquilidad.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. TESTIMONIOS -->
+    <section class="py-24 bg-gray-50 dark:bg-gray-900/50 overflow-hidden relative">
+        <!-- Decoraciones -->
+        <div class="absolute top-0 right-0 w-64 h-64 bg-primary-200 rounded-full blur-[100px] opacity-50"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-secondary rounded-full blur-[100px] opacity-20"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl lg:text-5xl font-black text-dark dark:text-white mb-4">Dueños felices, mascotas felices</h2>
+                <p class="text-xl text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">Mirá lo que dice nuestra comunidad sobre PetMatch.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Review 1 -->
+                <div class="bg-white dark:bg-gray-800 dark:border-gray-700 p-8 rounded-3xl shadow-lg border border-gray-100 dark:border-gray-700 hover:shadow-xl transition-shadow relative"
+                    data-aos="fade-up" data-aos-delay="100">
+                    <div class="absolute -top-6 right-8 text-6xl text-primary-200 opacity-50 font-serif">"</div>
+                    <div class="flex text-yellow-400 mb-4 text-lg">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                            class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6 font-medium text-lg leading-relaxed">
+                        "¡Increíble app! Encontré paseador de confianza y hasta novia para mi bulldog francés. En la
+                        primera cita en el parque pegaron re buena onda. ¡10 puntos!"
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop"
+                            alt="Martín" class="w-14 h-14 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-bold text-dark dark:text-white">Martín G.</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Dueño de Roco 🐶</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="bg-white dark:bg-gray-800 dark:border-gray-700 p-8 rounded-3xl shadow-lg border border-gray-100 dark:border-gray-700 hover:shadow-xl transition-shadow relative transform md:-translate-y-4"
+                    data-aos="fade-up" data-aos-delay="200">
+                    <div class="absolute -top-6 right-8 text-6xl text-primary-200 opacity-50 font-serif">"</div>
+                    <div class="flex text-yellow-400 mb-4 text-lg">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                            class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6 font-medium text-lg leading-relaxed">
+                        "Adopté a mi gatita Misha el mes pasado gracias a la sección de refugios. El proceso fue súper
+                        transparente y rápido. Te cambia la vida posta."
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=200&auto=format&fit=crop"
+                            alt="Lucía" class="w-14 h-14 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-bold text-dark dark:text-white">Lucía Sánchez</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Kitten Mom 😺</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="bg-white dark:bg-gray-800 dark:border-gray-700 p-8 rounded-3xl shadow-lg border border-gray-100 dark:border-gray-700 hover:shadow-xl transition-shadow relative"
+                    data-aos="fade-up" data-aos-delay="300">
+                    <div class="absolute -top-6 right-8 text-6xl text-primary-200 opacity-50 font-serif">"</div>
+                    <div class="flex text-yellow-400 mb-4 text-lg">
+                        <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i
+                            class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6 font-medium text-lg leading-relaxed">
+                        "Un domingo a la noche mi perro se sentía mal. Pedí un vet por la app y a los 30 min estaba en
+                        casa atendiéndolo de 10. Literal me salvaron y re tranqui el precio."
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=200&auto=format&fit=crop"
+                            alt="Diego" class="w-14 h-14 rounded-full object-cover">
+                        <div>
+                            <h4 class="font-bold text-dark dark:text-white">Diego Arévalo</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Dueño de Thor 🐕</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. CALL TO ACTION FINAL -->
+    <section id="descargar" class="py-24 bg-white dark:bg-gray-800 dark:border-gray-700">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="bg-gradient-to-br from-primary-500 to-orange-400 rounded-[3rem] p-10 lg:p-20 text-center text-white relative shadow-2xl overflow-hidden"
+                data-aos="zoom-in">
+                <!-- Background decor -->
+                <div
+                    class="absolute top-0 right-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-overlay">
+                </div>
+                <div class="absolute -top-24 -left-24 w-64 h-64 bg-white dark:bg-gray-800 dark:border-gray-700 rounded-full opacity-10 blur-3xl"></div>
+                <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-white dark:bg-gray-800 dark:border-gray-700 rounded-full opacity-10 blur-3xl"></div>
+
+                <div class="relative z-10 w-full flex flex-col items-center">
+                    <div
+                        class="bg-white dark:bg-gray-800 dark:border-gray-700/20 backdrop-blur text-white px-6 py-2 rounded-full font-bold text-sm mb-8 inline-flex justify-center items-center gap-2 border border-white/30 truncate max-w-[90%] mx-auto shadow-md">
+                        <span class="animate-pulse w-2 h-2 rounded-full bg-green-400 block shrink-0"></span> Nos encanta
+                        sumar miembros 🐶🐱
+                    </div>
+
+                    <h2 class="text-4xl lg:text-6xl font-black mb-6 leading-tight break-words max-w-full"><span
+                            class="block">Sumate a la comunidad</span> PetMatch</h2>
+                    <p class="text-xl lg:text-2xl mb-12 text-orange-50 font-medium max-w-2xl mx-auto">Empezá a conectar,
+                        adoptar y cuidar a tu mejor amigo de la forma más moderna y fácil.</p>
+
+                    <div class="flex flex-col sm:flex-row gap-6 justify-center w-full max-w-lg mx-auto">
+                        <a href="#"
+                            class="bg-white dark:bg-gray-800 dark:border-gray-700 text-primary-500 px-8 py-5 rounded-2xl font-black text-lg flex-1 shadow-xl hover:scale-105 transition-transform text-center w-full block">
+                            Descargar ahora
+                        </a>
+                        <a href="#"
+                            class="bg-dark text-white px-8 py-5 rounded-2xl font-black text-lg flex-1 shadow-xl hover:scale-105 hover:bg-gray-800 transition-transform text-center border border-gray-700 w-full block">
+                            Crear cuenta
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. DISPONIBILIDAD -->
+    <div class="bg-dark text-gray-300 py-4 text-center font-medium text-sm lg:text-base border-b border-gray-800">
+        <span class="inline-block animate-bounce mr-2">📍</span> Disponible actualmente en <span
+            class="text-white font-bold">Buenos Aires</span> (próximamente en todo el país 🇦🇷)
+    </div>
+
+    <!-- 9. FOOTER -->
+    <footer class="bg-dark text-gray-400 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+
+                <!-- Logo & Info -->
+                <div class="col-span-2 lg:col-span-1">
+                    <a href="#" class="flex items-center gap-2 mb-6">
+                        <div
+                            class="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center text-white font-bold">
+                            <i class="bi bi-balloon-heart-fill"></i>
+                        </div>
+                        <span class="text-2xl font-black text-white tracking-tight">PetMatch</span>
+                    </a>
+                    <p class="text-sm mb-6 max-w-sm">La app todo-en-uno que revoluciona la forma en que cuidamos a
+                        nuestras mascotas en Argentina.</p>
+                    <div class="flex gap-4">
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary-500 hover:text-white transition-colors text-white"><i
+                                class="bi bi-instagram"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary-500 hover:text-white transition-colors text-white"><i
+                                class="bi bi-twitter-x"></i></a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary-500 hover:text-white transition-colors text-white"><i
+                                class="bi bi-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Explorar</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#como-funciona" class="hover:text-primary-500 transition-colors">Cómo funciona</a>
+                        </li>
+                        <li><a href="#adopcion" class="hover:text-primary-500 transition-colors">Adopción</a></li>
+                        <li><a href="#veterinario" class="hover:text-primary-500 transition-colors">Veterinario a
+                                domicilio</a></li>
+                        <li><a href="#" class="hover:text-primary-500 transition-colors">Blog</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Legal</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="#" class="hover:text-primary-500 transition-colors">Términos y Condiciones</a></li>
+                        <li><a href="#" class="hover:text-primary-500 transition-colors">Política de Privacidad</a></li>
+                        <li><a href="#" class="hover:text-primary-500 transition-colors">Reglas de la Comunidad</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-4 uppercase text-sm tracking-wider">Contacto</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a href="mailto:hola@petmatch.com.ar" class="hover:text-primary-500 transition-colors"><i
+                                    class="bi bi-envelope mr-2"></i>hola@petmatch.com.ar</a></li>
+                        <li><a href="#" class="hover:text-primary-500 transition-colors"><i
+                                    class="bi bi-whatsapp mr-2"></i>Soporte WhatsApp</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
+                <p>&copy; 2026 PetMatch Argentina. Todos los derechos reservados.</p>
+                <div class="flex items-center gap-2">
+                    <span>Hecho con</span> <i class="bi bi-suit-heart-fill text-red-500"></i> <span>en Buenos
+                        Aires</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Initialize AOS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            once: true,
+            offset: 50,
+            duration: 800,
+            easing: 'ease-out-cubic',
+        });
+
+        // Navbar smooth shadow on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('py-2');
+                nav.classList.remove('py-4');
+            } else {
+                nav.classList.add('py-4');
+                nav.classList.remove('py-2');
+            }
+        });
+    </script>
+
+    <!-- Dark Mode Script -->
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const htmlElement = document.documentElement;
+
+        function updateIcon() {
+            if (htmlElement.classList.contains('dark')) {
+                themeIcon.className = 'bi bi-sun-fill text-yellow-400';
+            } else {
+                themeIcon.className = 'bi bi-moon-stars-fill text-primary-500';
+            }
+        }
+
+        function toggleDarkMode() {
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                htmlElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateIcon();
+        }
+
+        // Initialize state
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.add('dark');
+        }
+        
+        // Setup Event Listener after DOM Load
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('theme-toggle');
+            if(btn) {
+                btn.addEventListener('click', toggleDarkMode);
+                updateIcon(); // Initial sync
+            }
+        });
+    </script>
+</body>
+
+</html>
